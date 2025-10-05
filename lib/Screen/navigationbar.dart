@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax/iconsax.dart';
+import 'package:movieapp/Screen/hot_news.dart';
 import 'package:movieapp/Screen/movieshomescreen.dart';
+import 'package:movieapp/Screen/search_screen.dart';
 
 class Navigationbar extends StatelessWidget {
   const Navigationbar({super.key});
@@ -17,15 +19,15 @@ class Navigationbar extends StatelessWidget {
             tabs: [
               Tab(icon: Icon(Iconsax.home5), text: "Home"),
               Tab(icon: Icon(Iconsax.search_normal), text: "Search"),
-              Tab(icon: Icon(Icons.photo_library_outlined), text: "Gallery"),
+              Tab(icon: Icon(Icons.photo_library_outlined), text: "News"),
             ],
-            unselectedLabelColor: Colors.red,
-            labelColor: Colors.white,
+            unselectedLabelColor: Colors.white,
+            labelColor: Colors.green,
             indicatorColor: Colors.transparent,
           ),
         ),
         body: TabBarView(
-          children: [Movieshomescreen(), Scaffold(), Scaffold()],
+          children: [Movieshomescreen(), SearchScreen(), HotNews()],
         ),
       ),
     );

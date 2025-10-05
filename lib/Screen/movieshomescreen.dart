@@ -2,7 +2,11 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:movieapp/Common/utils.dart';
 import 'package:movieapp/Model/movies_model.dart';
+import 'package:movieapp/Model/top_rated_movies.dart';
+import 'package:movieapp/Model/trending_movies.dart';
 import 'package:movieapp/Model/upcoming_movies_model.dart';
+import 'package:movieapp/Screen/movie_detailed_screen.dart';
+import 'package:movieapp/Screen/search_screen.dart';
 import 'package:movieapp/Services/apiservices.dart';
 
 class Movieshomescreen extends StatefulWidget {
@@ -16,10 +20,15 @@ class _MovieshomescreenState extends State<Movieshomescreen> {
   final Apiservices apiservices = Apiservices();
   late Future<Movie?> movieData;
   late Future<UpcomingMovies?> upcomingMovies;
+  late Future<TopRatedMovies?> topRatedMovies;
+  late Future<TrendingMovies?> trendingMovies;
+
   @override
   void initState() {
     movieData = apiservices.fetchMovies();
     upcomingMovies = apiservices.upcomingMovies();
+    topRatedMovies = apiservices.topRatedMovies();
+    trendingMovies = apiservices.trendingMovies();
     super.initState();
   }
 
@@ -36,17 +45,27 @@ class _MovieshomescreenState extends State<Movieshomescreen> {
               padding: EdgeInsets.symmetric(horizontal: 20),
               child: Row(
                 children: [
+                  Image.asset("assets/logo.png", height: 50),
                   const Text(
                     "Moviess",
                     style: TextStyle(
                       color: Colors.white,
                       fontSize: 22,
                       fontWeight: FontWeight.bold,
+                      backgroundColor: Colors.transparent,
                     ),
                   ),
-                  const Spacer(),
+
+                  Spacer(),
+
+                  //search icon:
                   IconButton(
-                    onPressed: () {},
+                    onPressed: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(builder: (context) => SearchScreen()),
+                      );
+                    },
                     icon: Icon(Icons.search, size: 27, color: Colors.white),
                   ),
                   Icon(Icons.download_sharp, size: 27, color: Colors.white),
@@ -56,7 +75,7 @@ class _MovieshomescreenState extends State<Movieshomescreen> {
               ),
             ),
             Padding(
-              padding: EdgeInsets.symmetric(horizontal: 15),
+              padding: EdgeInsets.symmetric(horizontal: 18),
               child: Row(
                 children: [
                   MaterialButton(
@@ -149,7 +168,17 @@ class _MovieshomescreenState extends State<Movieshomescreen> {
                               itemBuilder: (context, index) {
                                 final singleMovie = movie[index];
                                 return GestureDetector(
-                                  onTap: () {},
+                                  onTap: () {
+                                    Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                        builder: (context) =>
+                                            MovieDetailedScreen(
+                                              movieId: singleMovie.id,
+                                            ),
+                                      ),
+                                    );
+                                  },
                                   child: Container(
                                     height: 530,
                                     width: 388,
@@ -230,7 +259,7 @@ class _MovieshomescreenState extends State<Movieshomescreen> {
                                 Text(
                                   "My Playlist",
                                   style: TextStyle(
-                                    color: Colors.blueGrey,
+                                    color: Colors.black,
                                     fontSize: 18,
                                     fontWeight: FontWeight.bold,
                                   ),
@@ -247,7 +276,13 @@ class _MovieshomescreenState extends State<Movieshomescreen> {
             ),
             //upcoming movies div
             SizedBox(height: 30),
-            moviesTypes(future: upcomingMovies, movieType: "Upcoming Movies"),
+            moviesTypes(future: topRatedMovies, movieType: "Top Rated Movies"),
+            moviesTypes(future: trendingMovies, movieType: "Trending Movies"),
+            moviesTypes(
+              future: upcomingMovies,
+              movieType: "Upcoming Movies",
+              isReverse: true,
+            ),
           ],
         ),
       ),
@@ -276,7 +311,7 @@ class _MovieshomescreenState extends State<Movieshomescreen> {
             height: 180,
             width: double.maxFinite,
             child: FutureBuilder(
-              future: movieData,
+              future: future,
               builder: (context, snapshot) {
                 if (snapshot.connectionState == ConnectionState.waiting) {
                   return Center(child: CircularProgressIndicator());
